@@ -131,12 +131,14 @@ export async function listParticipantsWithAttempts(params: {
   search?: string;
   assessmentId?: string;
   status?: string;
+  startDate?: string;
+  endDate?: string;
   page?: number;
   pageSize?: number;
 }): Promise<ParticipantListResult> {
   const supabase = createSupabasePrivilegedClient();
   const page = Math.max(1, params.page ?? 1);
-  const pageSize = Math.min(50, Math.max(5, params.pageSize ?? 15));
+  const pageSize = Math.min(200, Math.max(5, params.pageSize ?? 15));
 
   const [participantsRes, assessmentsRes] = await Promise.all([
     (() => {
@@ -147,6 +149,12 @@ export async function listParticipantsWithAttempts(params: {
       const trimmedSearch = params.search?.trim();
       if (trimmedSearch) {
         query = query.ilike("full_name", `%${trimmedSearch}%`);
+      }
+      if (params.startDate) {
+        query = query.gte("test_date", params.startDate);
+      }
+      if (params.endDate) {
+        query = query.lte("test_date", params.endDate);
       }
       return query;
     })(),
@@ -218,7 +226,9 @@ export async function listParticipantsWithAttempts(params: {
     attemptIds.length > 0
       ? await supabase
           .from("answers")
-          .select("attempt_id")
+          .select(
+            "attempt_id, selected_option_id, selected_p_option_id, selected_k_option_id, answer_text, answer_value",
+          )
           .in("attempt_id", attemptIds)
       : { data: [] };
 
@@ -237,6 +247,17 @@ export async function listParticipantsWithAttempts(params: {
 
   const answeredCountByAttempt = new Map<string, number>();
   for (const ans of answersRows ?? []) {
+    const isCompleteDisc = Boolean(
+      ans.selected_p_option_id &&
+        ans.selected_k_option_id &&
+        ans.selected_p_option_id !== ans.selected_k_option_id,
+    );
+    const isCompleteOther =
+      Boolean(ans.selected_option_id) ||
+      ans.answer_value !== null ||
+      (typeof ans.answer_text === "string" && ans.answer_text.trim().length > 0);
+    if (!isCompleteDisc && !isCompleteOther) continue;
+
     answeredCountByAttempt.set(
       ans.attempt_id,
       (answeredCountByAttempt.get(ans.attempt_id) ?? 0) + 1,
@@ -293,6 +314,12 @@ export async function listParticipantsWithAttempts(params: {
     }
 
     for (const flow of pFlows) {
+      if (flow.status === "rejected") {
+        // Rejected duplicate flows remain auditable in participant detail & approval history,
+        // without masquerading as active/not_started participant attempts.
+        continue;
+      }
+
       const fas = faByFlow.get(flow.id) ?? [];
       if (flow.status === "pending_verification" || fas.length === 0) {
         rows.push({
@@ -799,6 +826,21 @@ export async function resolveApprovalRequest(params: {
       adminId: params.adminId,
       reason: params.reason,
     });
+
+    // Ensure parent flow is reopened even if migration 0007 RPC upgrade is not yet applied
+    const { data: faRow } = await supabase
+      .from("flow_assessments")
+      .select("flow_id")
+      .eq("id", newAttempt.flow_assessment_id)
+      .maybeSingle();
+
+    if (faRow?.flow_id) {
+      await supabase
+        .from("assessment_flows")
+        .update({ status: "in_progress", completed_at: null })
+        .eq("id", faRow.flow_id)
+        .eq("status", "completed");
+    }
 
     await broadcastAdminNotification({
       notificationType: "retake_decision",

@@ -89,7 +89,7 @@ export function DiscQuestionCard({
       </div>
 
       {/* Tabel DISC: No. | P | K | Gambaran Diri */}
-      <div className="overflow-hidden rounded-lg border border-border bg-white shadow-subtle">
+      <div className="overflow-x-auto rounded-lg border border-border bg-white shadow-subtle">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-border bg-navy-900 text-xs font-semibold uppercase tracking-wider text-white">

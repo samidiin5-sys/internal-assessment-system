@@ -101,14 +101,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const devDetail =
-      process.env.NODE_ENV !== "production" && signInError
-        ? ` [dev: ${signInError.code ?? signInError.status ?? "auth_error"} — ${signInError.message}]`
-        : "";
-
     return NextResponse.json(
-      { error: `Kredensial administrator tidak valid.${devDetail}` },
-      { status: 401 },
+      { error: "Kredensial administrator tidak valid." },
+      {
+        status: 401,
+        headers: { "Cache-Control": "no-store, private" },
+      },
     );
   }
 
@@ -127,26 +125,33 @@ export async function POST(request: Request) {
 
   if (profileError || !adminProfile) {
     if (process.env.NODE_ENV !== "production" && profileError) {
-      console.error("[admin-auth/login:profile]", profileError);
+      console.error(
+        "[admin-auth/login:profile]",
+        profileError.code ?? "lookup_error",
+      );
     }
-    const devDetail =
-      process.env.NODE_ENV !== "production"
-        ? ` [dev: uid=${authData.user.id}, err=${profileError ? `${profileError.code ?? ""}:${profileError.message}` : "row_not_found"}]`
-        : "";
     await supabase.auth.signOut();
     return NextResponse.json(
       {
-        error: `Akun ini tidak terdaftar sebagai administrator yang berwenang.${devDetail}`,
+        error: "Akun ini tidak terdaftar sebagai administrator yang berwenang.",
       },
-      { status: 403 },
+      {
+        status: 403,
+        headers: { "Cache-Control": "no-store, private" },
+      },
     );
   }
 
-  return NextResponse.json({
-    admin: {
-      id: adminProfile.id,
-      name: adminProfile.name,
-      email: authData.user.email ?? "",
+  return NextResponse.json(
+    {
+      admin: {
+        id: adminProfile.id,
+        name: adminProfile.name,
+        email: authData.user.email ?? "",
+      },
     },
-  });
+    {
+      headers: { "Cache-Control": "no-store, private" },
+    },
+  );
 }

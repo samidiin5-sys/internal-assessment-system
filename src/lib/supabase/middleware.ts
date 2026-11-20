@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicAppConfig } from "@/lib/config/env";
+import { isCrossSiteApiMutation } from "@/lib/security/csrf";
 import type { Database } from "@/types/database";
 
 function isProtectedAdminRoute(pathname: string): boolean {
@@ -16,6 +17,16 @@ function isProtectedAdminRoute(pathname: string): boolean {
  * src/lib/auth/admin.ts (never rely on middleware alone).
  */
 export async function updateSupabaseSession(request: NextRequest) {
+  if (isCrossSiteApiMutation(request)) {
+    return NextResponse.json(
+      { error: "Permintaan lintas situs (cross-site) ditolak." },
+      {
+        status: 403,
+        headers: { "Cache-Control": "no-store, private" },
+      },
+    );
+  }
+
   const { pathname } = request.nextUrl;
   const { supabaseUrl, supabasePublishableKey } = getPublicAppConfig();
 

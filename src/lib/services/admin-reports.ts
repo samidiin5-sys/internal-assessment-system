@@ -46,8 +46,10 @@ export async function getReportsFoundationData(params: {
     listParticipantsWithAttempts({
       assessmentId: params.assessmentId,
       status: params.status,
+      startDate: params.startDate,
+      endDate: params.endDate,
       page: 1,
-      pageSize: 50,
+      pageSize: 100,
     }),
     supabase
       .from("participants")
@@ -56,15 +58,7 @@ export async function getReportsFoundationData(params: {
       .limit(300),
   ]);
 
-  const dateFiltered = result.items.filter((item) => {
-    if (params.startDate && item.testDate < params.startDate) {
-      return false;
-    }
-    if (params.endDate && item.testDate > params.endDate) {
-      return false;
-    }
-    return true;
-  });
+  const dateFiltered = result.items;
 
   const uniqueParticipantIds = new Set<string>();
   let totalAttempts = 0;
