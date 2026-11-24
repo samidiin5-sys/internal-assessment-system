@@ -235,6 +235,7 @@ export async function renderExcelReportBuffer(
     ["Tanggal Pembuatan Laporan", dataset.generatedAtWib],
     ["Jenis Assessment", sanitizeExcelCell(dataset.filterSummary.assessmentLabel)],
     ["Cakupan Peserta", sanitizeExcelCell(dataset.filterSummary.participantLabel)],
+    ["Filter Jabatan", sanitizeExcelCell(dataset.filterSummary.jobPositionLabel)],
     ["Filter Status", dataset.filterSummary.statusLabel],
     ["Rentang Tanggal Tes", dataset.filterSummary.dateRangeLabel],
     ["Tingkat Detail", dataset.filterSummary.detailLevelLabel],

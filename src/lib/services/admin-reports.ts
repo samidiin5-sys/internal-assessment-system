@@ -17,6 +17,7 @@ export interface ReportsFoundationData {
   items: ParticipantListItem[];
   totalCount: number;
   assessments: Array<{ id: string; title: string }>;
+  jobPositions: string[];
   participants: ReportParticipantOption[];
   summary: {
     uniqueParticipants: number;
@@ -31,11 +32,12 @@ export interface ReportsFoundationData {
 
 /**
  * Queries real participant attempt summaries from Supabase for `/admin/reports`
- * with assessment, status, and date-range filters, keeping unique participant counts
+ * with assessment, job position, status, and date-range filters, keeping unique participant counts
  * strictly distinct from attempt counts.
  */
 export async function getReportsFoundationData(params: {
   assessmentId?: string;
+  jobPosition?: string;
   status?: string;
   startDate?: string;
   endDate?: string;
@@ -45,6 +47,7 @@ export async function getReportsFoundationData(params: {
   const [result, participantsListRes] = await Promise.all([
     listParticipantsWithAttempts({
       assessmentId: params.assessmentId,
+      jobPosition: params.jobPosition,
       status: params.status,
       startDate: params.startDate,
       endDate: params.endDate,
@@ -85,6 +88,7 @@ export async function getReportsFoundationData(params: {
     items: dateFiltered,
     totalCount: dateFiltered.length,
     assessments: result.assessmentsFilterOptions,
+    jobPositions: result.jobPositionFilterOptions,
     participants: (participantsListRes.data ?? []).map((p) => ({
       id: p.id,
       fullName: p.full_name,

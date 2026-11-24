@@ -13,6 +13,7 @@ export default async function AdminReportsPage({
 }: {
   searchParams: Promise<{
     assessmentId?: string;
+    jobPosition?: string;
     status?: string;
     startDate?: string;
     endDate?: string;
@@ -22,6 +23,7 @@ export default async function AdminReportsPage({
 
   const data = await getReportsFoundationData({
     assessmentId: params.assessmentId,
+    jobPosition: params.jobPosition,
     status: params.status,
     startDate: params.startDate,
     endDate: params.endDate,
@@ -32,6 +34,7 @@ export default async function AdminReportsPage({
       data={data}
       initialFilters={{
         assessmentId: params.assessmentId ?? "all",
+        jobPosition: params.jobPosition ?? "all",
         status: params.status ?? "all",
         startDate: params.startDate ?? "",
         endDate: params.endDate ?? "",

@@ -42,6 +42,8 @@ export function ParticipantDetailActions({
       scope: "individual",
       assessmentId: "all",
       participantId,
+      jobPosition: "all",
+      search: "",
       status: "all",
       startDate: "",
       endDate: "",

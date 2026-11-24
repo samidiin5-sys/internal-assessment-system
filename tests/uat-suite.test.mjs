@@ -14,6 +14,9 @@ const ExcelJS = require("exceljs");
 const resolvedWorkspaceDeps = {
   exceljs: require.resolve("exceljs"),
   pdfkit: require.resolve("pdfkit"),
+  "pdfkit/standard-fonts/Helvetica": require.resolve("pdfkit/standard-fonts/Helvetica"),
+  "pdfkit/standard-fonts/HelveticaBold": require.resolve("pdfkit/standard-fonts/HelveticaBold"),
+  "pdfkit/standard-fonts/HelveticaOblique": require.resolve("pdfkit/standard-fonts/HelveticaOblique"),
   zod: require.resolve("zod"),
 };
 const origResolveFilename = Module._resolveFilename;
@@ -381,6 +384,7 @@ function makeSyntheticDataset(overrides = {}) {
     filterSummary: {
       assessmentLabel: "Semua Assessment",
       participantLabel: "Semua Peserta",
+      jobPositionLabel: "Semua Jabatan",
       statusLabel: "Semua Status",
       dateRangeLabel: "Semua Tanggal Tes",
       detailLevelLabel: "Lengkap (Ringkasan + Detail Jawaban)",

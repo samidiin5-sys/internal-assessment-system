@@ -17,6 +17,7 @@ export default async function AdminParticipantsPage({
   searchParams: Promise<{
     tab?: string;
     search?: string;
+    jobPosition?: string;
     assessmentId?: string;
     status?: string;
     page?: string;
@@ -29,6 +30,7 @@ export default async function AdminParticipantsPage({
   const [participantsData, approvals] = await Promise.all([
     listParticipantsWithAttempts({
       search: params.search,
+      jobPosition: params.jobPosition,
       assessmentId: params.assessmentId,
       status: params.status,
       page,
@@ -44,6 +46,7 @@ export default async function AdminParticipantsPage({
       initialTab={initialTab}
       initialFilters={{
         search: params.search ?? "",
+        jobPosition: params.jobPosition ?? "all",
         assessmentId: params.assessmentId ?? "all",
         status: params.status ?? "all",
       }}

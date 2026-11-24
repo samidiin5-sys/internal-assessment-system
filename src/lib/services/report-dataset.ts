@@ -169,6 +169,7 @@ export interface ReportDataset {
   filterSummary: {
     assessmentLabel: string;
     participantLabel: string;
+    jobPositionLabel: string;
     statusLabel: string;
     dateRangeLabel: string;
     detailLevelLabel: string;
@@ -378,6 +379,14 @@ export async function buildReportDataset(
         if (request.participantId && request.participantId !== "all") {
           query = query.eq("id", request.participantId);
         }
+        const trimmedJob = request.jobPosition?.trim();
+        if (trimmedJob && trimmedJob !== "all") {
+          query = query.ilike("job_position", `%${trimmedJob}%`);
+        }
+        const trimmedSearch = request.search?.trim();
+        if (trimmedSearch) {
+          query = query.ilike("full_name", `%${trimmedSearch}%`);
+        }
         if (request.startDate) {
           query = query.gte("test_date", request.startDate);
         }
@@ -399,8 +408,17 @@ export async function buildReportDataset(
 
   const participantLabel =
     request.participantId === "all"
-      ? "Semua Peserta"
+      ? request.search?.trim()
+        ? `Pencarian: "${request.search.trim()}"`
+        : "Semua Peserta"
       : (participants[0]?.full_name ?? "Peserta Dipilih");
+
+  const jobPositionLabel =
+    request.jobPosition &&
+    request.jobPosition !== "all" &&
+    request.jobPosition.trim()
+      ? request.jobPosition.trim()
+      : "Semua Jabatan";
 
   const statusLabel =
     request.status === "all"
@@ -419,6 +437,7 @@ export async function buildReportDataset(
   const filterSummary = {
     assessmentLabel,
     participantLabel,
+    jobPositionLabel,
     statusLabel,
     dateRangeLabel,
     detailLevelLabel:
@@ -1019,6 +1038,8 @@ export async function buildReportDataset(
   const pendingVerifications =
     request.participantId === "all" &&
     request.assessmentId === "all" &&
+    (!request.jobPosition || request.jobPosition === "all") &&
+    !request.search &&
     request.status === "all" &&
     !request.startDate &&
     !request.endDate

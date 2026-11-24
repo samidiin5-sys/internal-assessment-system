@@ -51,6 +51,8 @@ export const reportExportRequestSchema = z
       .union([z.literal("all"), z.string().uuid()])
       .optional()
       .default("all"),
+    jobPosition: z.string().trim().max(120).optional().default("all"),
+    search: z.string().trim().max(120).optional().default(""),
     status: z
       .enum([
         "all",
@@ -139,19 +141,34 @@ export function buildSafeReportFilename(params: {
   format: "excel" | "pdf";
   dateStamp: string;
   participantName?: string | null;
+  jobPosition?: string | null;
 }): string {
   const ext = params.format === "excel" ? "xlsx" : "pdf";
   const cleanDate = params.dateStamp.replace(/[^0-9-]/g, "") || "report";
 
-  if (params.scope === "individual" && params.participantName) {
-    const slug = params.participantName
+  const toSlug = (text: string) =>
+    text
       .normalize("NFKD")
       .replace(/[^\w\s-]/g, "")
       .trim()
       .toLowerCase()
       .replace(/[\s_-]+/g, "-")
       .slice(0, 40);
+
+  if (params.scope === "individual" && params.participantName) {
+    const slug = toSlug(params.participantName);
     return `hasil-assessment-${slug || "peserta"}-${cleanDate}.${ext}`;
+  }
+
+  if (
+    params.jobPosition &&
+    params.jobPosition !== "all" &&
+    params.jobPosition.trim()
+  ) {
+    const jobSlug = toSlug(params.jobPosition);
+    if (jobSlug) {
+      return `laporan-assessment-${jobSlug}-${cleanDate}.${ext}`;
+    }
   }
 
   return `laporan-assessment-${cleanDate}.${ext}`;

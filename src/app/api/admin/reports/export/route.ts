@@ -78,6 +78,7 @@ export async function POST(request: Request) {
       format: parsed.data.format,
       dateStamp: dataset.businessDate,
       participantName,
+      jobPosition: parsed.data.jobPosition,
     });
 
     // Audit export activity (never logs participant answer contents)
@@ -96,6 +97,7 @@ export async function POST(request: Request) {
         scope: parsed.data.scope,
         assessment_id: parsed.data.assessmentId,
         participant_id: parsed.data.participantId,
+        job_position: parsed.data.jobPosition || "all",
         status: parsed.data.status,
         start_date: parsed.data.startDate || null,
         end_date: parsed.data.endDate || null,

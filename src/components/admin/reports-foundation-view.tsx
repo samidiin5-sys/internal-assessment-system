@@ -39,10 +39,13 @@ import {
   type ReportExportRequest,
 } from "@/lib/validators/reports";
 
+const COMMON_JOB_CATEGORIES = ["Staff", "Manager", "Supervisor", "Leader"] as const;
+
 interface ReportsFoundationViewProps {
   data: ReportsFoundationData;
   initialFilters: {
     assessmentId: string;
+    jobPosition: string;
     status: string;
     startDate: string;
     endDate: string;
@@ -72,9 +75,21 @@ export function ReportsFoundationView({
   const [assessmentId, setAssessmentId] = React.useState(
     initialFilters.assessmentId,
   );
+  const [jobPosition, setJobPosition] = React.useState(
+    initialFilters.jobPosition,
+  );
   const [status, setStatus] = React.useState(initialFilters.status);
   const [startDate, setStartDate] = React.useState(initialFilters.startDate);
   const [endDate, setEndDate] = React.useState(initialFilters.endDate);
+
+  const specificJobPositions = React.useMemo(() => {
+    const commonLower = new Set(
+      COMMON_JOB_CATEGORIES.map((c) => c.toLowerCase()),
+    );
+    return data.jobPositions.filter(
+      (pos) => !commonLower.has(pos.toLowerCase()),
+    );
+  }, [data.jobPositions]);
 
   // Quick export dropdown state
   const [quickMenuOpen, setQuickMenuOpen] = React.useState(false);
@@ -96,6 +111,9 @@ export function ReportsFoundationView({
   );
   const [customAssessmentId, setCustomAssessmentId] = React.useState(
     initialFilters.assessmentId,
+  );
+  const [customJobPosition, setCustomJobPosition] = React.useState(
+    initialFilters.jobPosition,
   );
   const [customParticipantId, setCustomParticipantId] = React.useState("all");
   const [customStatus, setCustomStatus] = React.useState<ExportStatusOption>(
@@ -149,6 +167,12 @@ export function ReportsFoundationView({
       parts.push("Semua Assessment");
     }
 
+    if (initialFilters.jobPosition && initialFilters.jobPosition !== "all") {
+      parts.push(`Jabatan: ${initialFilters.jobPosition}`);
+    } else {
+      parts.push("Semua Jabatan");
+    }
+
     if (initialFilters.status && initialFilters.status !== "all") {
       const statusMap: Record<string, string> = {
         submitted: "Selesai",
@@ -179,6 +203,9 @@ export function ReportsFoundationView({
     if (assessmentId && assessmentId !== "all") {
       params.set("assessmentId", assessmentId);
     }
+    if (jobPosition && jobPosition !== "all") {
+      params.set("jobPosition", jobPosition);
+    }
     if (status && status !== "all") params.set("status", status);
     if (startDate) params.set("startDate", startDate);
     if (endDate) params.set("endDate", endDate);
@@ -200,6 +227,8 @@ export function ReportsFoundationView({
           ? initialFilters.assessmentId
           : "all",
       participantId: "all",
+      jobPosition: initialFilters.jobPosition || "all",
+      search: "",
       status: normalizeStatusFilter(initialFilters.status),
       startDate: initialFilters.startDate,
       endDate: initialFilters.endDate,
@@ -227,6 +256,7 @@ export function ReportsFoundationView({
   const openCustomModal = () => {
     setCustomError(null);
     setCustomAssessmentId(initialFilters.assessmentId || "all");
+    setCustomJobPosition(initialFilters.jobPosition || "all");
     setCustomParticipantId("all");
     setCustomStatus(normalizeStatusFilter(initialFilters.status));
     setCustomStartDate(initialFilters.startDate);
@@ -270,6 +300,8 @@ export function ReportsFoundationView({
       scope,
       assessmentId: customAssessmentId || "all",
       participantId: customParticipantId || "all",
+      jobPosition: customJobPosition || "all",
+      search: "",
       status: customStatus,
       startDate: customStartDate,
       endDate: customEndDate,
@@ -461,7 +493,7 @@ export function ReportsFoundationView({
         <CardContent className="pt-5">
           <form
             onSubmit={handleApplyFilters}
-            className="grid gap-3 md:grid-cols-5"
+            className="grid gap-3 md:grid-cols-6"
           >
             <div className="space-y-1">
               <Label htmlFor="rep-ass" className="text-xs">
@@ -479,6 +511,35 @@ export function ReportsFoundationView({
                     {ass.title}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="rep-job" className="text-xs">
+                Jabatan
+              </Label>
+              <select
+                id="rep-job"
+                value={jobPosition}
+                onChange={(e) => setJobPosition(e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="all">Semua Jabatan</option>
+                <optgroup label="Kategori Jabatan">
+                  <option value="Staff">Semua Staff</option>
+                  <option value="Manager">Semua Manager</option>
+                  <option value="Supervisor">Semua Supervisor</option>
+                  <option value="Leader">Semua Leader</option>
+                </optgroup>
+                {specificJobPositions.length > 0 ? (
+                  <optgroup label="Jabatan Spesifik di Data">
+                    {specificJobPositions.map((pos) => (
+                      <option key={pos} value={pos}>
+                        {pos}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
               </select>
             </div>
 
@@ -677,8 +738,8 @@ export function ReportsFoundationView({
             </div>
           </div>
 
-          {/* Assessment & Peserta */}
-          <div className="grid gap-3 sm:grid-cols-2">
+          {/* Assessment, Jabatan & Peserta */}
+          <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="cex-ass" className="text-xs">
                 Jenis Assessment
@@ -695,6 +756,35 @@ export function ReportsFoundationView({
                     {ass.title}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="cex-job" className="text-xs">
+                Filter Jabatan
+              </Label>
+              <select
+                id="cex-job"
+                value={customJobPosition}
+                onChange={(e) => setCustomJobPosition(e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+              >
+                <option value="all">Semua Jabatan</option>
+                <optgroup label="Kategori Jabatan">
+                  <option value="Staff">Semua Staff</option>
+                  <option value="Manager">Semua Manager</option>
+                  <option value="Supervisor">Semua Supervisor</option>
+                  <option value="Leader">Semua Leader</option>
+                </optgroup>
+                {specificJobPositions.length > 0 ? (
+                  <optgroup label="Jabatan Spesifik di Data">
+                    {specificJobPositions.map((pos) => (
+                      <option key={pos} value={pos}>
+                        {pos}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
               </select>
             </div>
 

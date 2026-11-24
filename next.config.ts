@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/**/*": [
+      "./node_modules/pdfkit/js/standard-fonts/**/*",
+      "./node_modules/pdfkit/js/data/**/*",
+    ],
+  },
   images: {
     // Logo files uploaded to Supabase Storage will be allowed once configured.
     unoptimized: false,

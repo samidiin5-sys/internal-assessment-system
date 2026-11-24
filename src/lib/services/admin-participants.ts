@@ -53,6 +53,7 @@ export interface ParticipantListResult {
   page: number;
   pageSize: number;
   assessmentsFilterOptions: Array<{ id: string; title: string }>;
+  jobPositionFilterOptions: string[];
 }
 
 export interface ParticipantDetailAnswer {
@@ -129,6 +130,7 @@ export interface ApprovalRequestListItem {
 
 export async function listParticipantsWithAttempts(params: {
   search?: string;
+  jobPosition?: string;
   assessmentId?: string;
   status?: string;
   startDate?: string;
@@ -140,31 +142,44 @@ export async function listParticipantsWithAttempts(params: {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = Math.min(200, Math.max(5, params.pageSize ?? 15));
 
-  const [participantsRes, assessmentsRes] = await Promise.all([
-    (() => {
-      let query = supabase
-        .from("participants")
-        .select("*")
-        .order("created_at", { ascending: false });
-      const trimmedSearch = params.search?.trim();
-      if (trimmedSearch) {
-        query = query.ilike("full_name", `%${trimmedSearch}%`);
-      }
-      if (params.startDate) {
-        query = query.gte("test_date", params.startDate);
-      }
-      if (params.endDate) {
-        query = query.lte("test_date", params.endDate);
-      }
-      return query;
-    })(),
-    supabase
-      .from("assessments")
-      .select("id, title")
-      .order("display_order", { ascending: true }),
-  ]);
+  const [participantsRes, assessmentsRes, allJobPositionsRes] =
+    await Promise.all([
+      (() => {
+        let query = supabase
+          .from("participants")
+          .select("*")
+          .order("created_at", { ascending: false });
+        const trimmedSearch = params.search?.trim();
+        if (trimmedSearch) {
+          query = query.ilike("full_name", `%${trimmedSearch}%`);
+        }
+        const trimmedJob = params.jobPosition?.trim();
+        if (trimmedJob && trimmedJob !== "all") {
+          query = query.ilike("job_position", `%${trimmedJob}%`);
+        }
+        if (params.startDate) {
+          query = query.gte("test_date", params.startDate);
+        }
+        if (params.endDate) {
+          query = query.lte("test_date", params.endDate);
+        }
+        return query;
+      })(),
+      supabase
+        .from("assessments")
+        .select("id, title")
+        .order("display_order", { ascending: true }),
+      supabase.from("participants").select("job_position"),
+    ]);
 
   const assessmentsFilterOptions = assessmentsRes.data ?? [];
+  const jobPositionFilterOptions = [
+    ...new Set(
+      (allJobPositionsRes.data ?? [])
+        .map((row) => row.job_position.trim())
+        .filter(Boolean),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "id"));
   const participants = participantsRes.data ?? [];
 
   if (participants.length === 0) {
@@ -174,6 +189,7 @@ export async function listParticipantsWithAttempts(params: {
       page,
       pageSize,
       assessmentsFilterOptions,
+      jobPositionFilterOptions,
     };
   }
 
@@ -438,6 +454,7 @@ export async function listParticipantsWithAttempts(params: {
     page,
     pageSize,
     assessmentsFilterOptions,
+    jobPositionFilterOptions,
   };
 }
 

@@ -1,6 +1,14 @@
 import "server-only";
 
 import PDFDocument from "pdfkit";
+// Explicitly require pdfkit standard font CJS entrypoints so Next.js / Vercel
+// Output File Tracing bundles standard-fonts/*.cjs and chunks into serverless functions
+// (pdfkit.node.mjs loads ./standard-fonts/*.cjs via createRequire at runtime).
+/* eslint-disable @typescript-eslint/no-require-imports */
+void require("pdfkit/standard-fonts/Helvetica");
+void require("pdfkit/standard-fonts/HelveticaBold");
+void require("pdfkit/standard-fonts/HelveticaOblique");
+/* eslint-enable @typescript-eslint/no-require-imports */
 import type {
   ReportAttemptRow,
   ReportDataset,
@@ -158,7 +166,7 @@ function drawFilterBanner(
   const x = PAGE_MARGIN;
   const f = dataset.filterSummary;
 
-  const line1 = `Assessment: ${f.assessmentLabel}   |   Peserta: ${f.participantLabel}   |   Status: ${f.statusLabel}`;
+  const line1 = `Assessment: ${f.assessmentLabel}   |   Jabatan: ${f.jobPositionLabel}   |   Peserta: ${f.participantLabel}   |   Status: ${f.statusLabel}`;
   const line2 = `Rentang Tanggal: ${f.dateRangeLabel}   |   Detail: ${f.detailLevelLabel}   |   Cakupan: ${f.retakeScopeLabel}`;
 
   const textWidth = usableWidth - 20;
