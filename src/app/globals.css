@@ -113,6 +113,22 @@
     animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
+  .animate-splash-progress {
+    animation: splashProgress 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-splash-progress-fast {
+    animation: splashProgress 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-splash-ring {
+    animation: splashRing 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  .animate-loading-indeterminate {
+    animation: loadingIndeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
   .interactive-lift {
     @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-elevated;
   }
@@ -140,6 +156,42 @@
   }
 }
 
+@keyframes splashProgress {
+  0% {
+    width: 8%;
+  }
+  45% {
+    width: 68%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes splashRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes loadingIndeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
 /* Subtle executive scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -163,7 +215,11 @@
   .animate-fade-up,
   .animate-fade-up-delay-1,
   .animate-fade-up-delay-2,
-  .animate-scale-in {
+  .animate-scale-in,
+  .animate-splash-progress,
+  .animate-splash-progress-fast,
+  .animate-splash-ring,
+  .animate-loading-indeterminate {
     animation: none !important;
   }
 }

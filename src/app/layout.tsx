@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageSplashLoader } from "@/components/shared/page-splash-loader";
 import { getPublicAppConfig } from "@/lib/config/env";
 import "./globals.css";
 
@@ -21,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="min-h-screen bg-background text-foreground selection:bg-navy-100 selection:text-navy-900">
-        {children}
+        <PageSplashLoader platformName={appName}>{children}</PageSplashLoader>
       </body>
     </html>
   );
