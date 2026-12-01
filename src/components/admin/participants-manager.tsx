@@ -93,6 +93,15 @@ function statusBadge(status: ParticipantRowStatus) {
   }
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return "?";
+  const last = parts[parts.length - 1];
+  if (parts.length === 1 || !last) return first.slice(0, 2).toUpperCase();
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+}
+
 function formatWib(iso: string | null): string {
   if (!iso) return "—";
   try {
@@ -330,7 +339,7 @@ export function ParticipantsManager({
             {exportMenuOpen ? (
               <div
                 role="menu"
-                className="absolute right-0 z-30 mt-2 w-72 rounded-lg border border-border bg-white p-2 shadow-elevated"
+                className="animate-scale-in absolute right-0 z-30 mt-2 w-72 rounded-xl border border-border bg-white p-2 shadow-elevated"
               >
                 <div className="mb-1.5 rounded-md bg-secondary/70 px-2.5 py-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-navy-800">
@@ -474,7 +483,7 @@ export function ParticipantsManager({
                     setJobPosition(e.target.value);
                     pushQuery({ jobPosition: e.target.value, page: 1 });
                   }}
-                  className="h-10 rounded-md border border-input bg-white px-3 text-sm text-foreground md:col-span-3"
+                  className="h-10 rounded-lg border border-input bg-white px-3 text-sm text-foreground shadow-subtle transition-colors hover:border-navy-300 focus-visible:border-navy-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy-500/12 md:col-span-3"
                 >
                   <option value="all">Semua Jabatan</option>
                   <optgroup label="Kategori Jabatan">
@@ -501,7 +510,7 @@ export function ParticipantsManager({
                     setAssessmentId(e.target.value);
                     pushQuery({ assessmentId: e.target.value, page: 1 });
                   }}
-                  className="h-10 rounded-md border border-input bg-white px-3 text-sm text-foreground md:col-span-2"
+                  className="h-10 rounded-lg border border-input bg-white px-3 text-sm text-foreground shadow-subtle transition-colors hover:border-navy-300 focus-visible:border-navy-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy-500/12 md:col-span-2"
                 >
                   <option value="all">Semua Assessment</option>
                   {data.assessmentsFilterOptions.map((ass) => (
@@ -519,7 +528,7 @@ export function ParticipantsManager({
                       setStatus(e.target.value);
                       pushQuery({ status: e.target.value, page: 1 });
                     }}
-                    className="h-10 flex-1 rounded-md border border-input bg-white px-3 text-sm text-foreground"
+                    className="h-10 flex-1 rounded-lg border border-input bg-white px-3 text-sm text-foreground shadow-subtle transition-colors hover:border-navy-300 focus-visible:border-navy-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy-500/12"
                   >
                     <option value="all">Semua Status</option>
                     <option value="in_progress">Sedang mengerjakan</option>
@@ -538,11 +547,21 @@ export function ParticipantsManager({
           </Card>
 
           {/* Participants Table */}
-          <Card>
-            <CardHeader className="border-b border-border/70 pb-4">
-              <CardTitle className="text-base text-navy-900">
-                Data Pengerjaan Peserta ({data.totalCount} baris)
+          <Card className="overflow-hidden">
+            <CardHeader className="flex flex-col gap-1 border-b border-border/70 bg-gradient-to-r from-white to-secondary/40 pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <CardTitle className="flex items-center gap-2 text-base text-navy-900">
+                <Users className="h-4 w-4 text-navy-700" />
+                Data Pengerjaan Peserta
+                <Badge
+                  variant="secondary"
+                  className="ml-0.5 border-navy-200/80 bg-navy-50 text-xs font-semibold tabular-nums text-navy-800"
+                >
+                  {data.totalCount} baris
+                </Badge>
               </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Filter aktif: {activeFilterScopeLabel}
+              </p>
             </CardHeader>
             <CardContent className="p-0">
               {data.items.length === 0 ? (
@@ -555,75 +574,151 @@ export function ParticipantsManager({
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Nama Lengkap</TableHead>
-                      <TableHead>Usia</TableHead>
-                      <TableHead>Jenis Kelamin</TableHead>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Peserta</TableHead>
                       <TableHead>Jabatan</TableHead>
-                      <TableHead>Tanggal Tes</TableHead>
-                      <TableHead>Assessment</TableHead>
+                      <TableHead>Assessment &amp; Tanggal</TableHead>
                       <TableHead>Progres</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Mulai</TableHead>
-                      <TableHead>Selesai</TableHead>
-                      <TableHead className="text-right">Detail</TableHead>
+                      <TableHead>Waktu Pengerjaan</TableHead>
+                      <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {data.items.map((row) => (
-                      <TableRow key={row.rowKey}>
-                        <TableCell className="font-semibold text-navy-900 whitespace-nowrap">
-                          {row.fullName}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {row.age}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {row.gender}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {row.jobPosition}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums text-xs">
-                          {row.testDate}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          <span className="font-medium">
-                            {row.assessmentTitle}
-                          </span>
-                          {row.attemptNumber && row.attemptNumber > 1 ? (
-                            <Badge
+                    {data.items.map((row) => {
+                      const pct =
+                        row.totalQuestions > 0
+                          ? Math.min(
+                              100,
+                              Math.round(
+                                (row.answeredCount / row.totalQuestions) * 100,
+                              ),
+                            )
+                          : 0;
+                      const isDone =
+                        row.totalQuestions > 0 &&
+                        row.answeredCount >= row.totalQuestions;
+
+                      return (
+                        <TableRow key={row.rowKey} className="group">
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-navy-200/80 bg-gradient-to-br from-navy-50 to-navy-100/80 text-xs font-bold text-navy-800 shadow-subtle">
+                                {getInitials(row.fullName)}
+                              </div>
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/admin/participants/${row.participantId}`}
+                                  className="block truncate font-semibold text-navy-900 transition-colors hover:text-primary hover:underline"
+                                >
+                                  {row.fullName}
+                                </Link>
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                  <span className="tabular-nums">
+                                    {row.age} thn
+                                  </span>{" "}
+                                  • {row.gender}
+                                </p>
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            <span className="inline-flex items-center rounded-full border border-navy-100 bg-navy-50/75 px-2.5 py-1 text-xs font-medium text-navy-800 whitespace-nowrap">
+                              {row.jobPosition}
+                            </span>
+                          </TableCell>
+
+                          <TableCell>
+                            <div className="space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-medium text-navy-900 whitespace-nowrap">
+                                  {row.assessmentTitle}
+                                </span>
+                                {row.attemptNumber && row.attemptNumber > 1 ? (
+                                  <Badge
+                                    variant="outline"
+                                    className="px-1.5 py-0 text-[10px]"
+                                  >
+                                    Retake #{row.attemptNumber}
+                                  </Badge>
+                                ) : null}
+                              </div>
+                              <p className="text-xs tabular-nums text-muted-foreground">
+                                Tanggal tes: {row.testDate}
+                              </p>
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            {row.totalQuestions > 0 ? (
+                              <div className="w-28 space-y-1.5">
+                                <div className="flex items-center justify-between text-xs tabular-nums">
+                                  <span className="font-semibold text-navy-900">
+                                    {row.answeredCount}/{row.totalQuestions}
+                                  </span>
+                                  <span className="text-[11px] text-muted-foreground">
+                                    {pct}%
+                                  </span>
+                                </div>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-navy-100/80">
+                                  <div
+                                    className={cn(
+                                      "h-full rounded-full transition-all duration-300",
+                                      isDone
+                                        ? "bg-emerald-500"
+                                        : "bg-navy-700",
+                                    )}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                —
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="whitespace-nowrap">
+                            {statusBadge(row.status)}
+                          </TableCell>
+
+                          <TableCell className="whitespace-nowrap text-xs">
+                            <div className="space-y-0.5 tabular-nums">
+                              <p className="text-muted-foreground">
+                                <span className="font-medium text-foreground/75">
+                                  Mulai:
+                                </span>{" "}
+                                {formatWib(row.startedAt)}
+                              </p>
+                              <p className="text-muted-foreground">
+                                <span className="font-medium text-foreground/75">
+                                  Selesai:
+                                </span>{" "}
+                                {formatWib(row.completedAt)}
+                              </p>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="text-right">
+                            <Button
+                              asChild
                               variant="outline"
-                              className="ml-1.5 text-[10px]"
+                              size="sm"
+                              className="whitespace-nowrap"
                             >
-                              Retake #{row.attemptNumber}
-                            </Badge>
-                          ) : null}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums text-xs">
-                          {row.totalQuestions > 0
-                            ? `${row.answeredCount} / ${row.totalQuestions}`
-                            : "—"}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {statusBadge(row.status)}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                          {formatWib(row.startedAt)}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                          {formatWib(row.completedAt)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button asChild variant="outline" size="sm">
-                            <Link href={`/admin/participants/${row.participantId}`}>
-                              <Eye className="h-3.5 w-3.5" />
-                              Detail
-                            </Link>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                              <Link
+                                href={`/admin/participants/${row.participantId}`}
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                                Detail
+                              </Link>
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               )}

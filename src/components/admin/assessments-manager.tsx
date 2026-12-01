@@ -394,10 +394,16 @@ export function AssessmentsManager({
         </div>
       ) : null}
 
-      <Card>
-        <CardHeader className="border-b border-border/70 pb-4">
-          <CardTitle className="text-base text-navy-900">
-            Daftar Assessment ({items.length})
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border/70 bg-gradient-to-r from-white to-secondary/40 pb-4">
+          <CardTitle className="flex items-center gap-2 text-base text-navy-900">
+            Daftar Assessment
+            <Badge
+              variant="secondary"
+              className="ml-0.5 border-navy-200/80 bg-navy-50 text-xs font-semibold tabular-nums text-navy-800"
+            >
+              {items.length}
+            </Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -417,7 +423,7 @@ export function AssessmentsManager({
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableHead className="w-16">Urutan</TableHead>
                   <TableHead>Assessment</TableHead>
                   <TableHead>Status</TableHead>
@@ -433,8 +439,10 @@ export function AssessmentsManager({
                     item.draftVersion?.id ?? item.publishedVersion?.id;
                   return (
                     <TableRow key={item.id}>
-                      <TableCell className="font-semibold tabular-nums text-navy-900">
-                        #{item.display_order}
+                      <TableCell>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-navy-100 bg-navy-50 text-xs font-bold tabular-nums text-navy-800">
+                          {item.display_order}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <div className="max-w-xs">

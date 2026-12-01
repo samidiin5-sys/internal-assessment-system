@@ -151,10 +151,17 @@ export function ApprovalsPanel({ requests }: ApprovalsPanelProps) {
         </select>
       </div>
 
-      <Card>
-        <CardHeader className="border-b border-border/70 pb-4">
-          <CardTitle className="text-base text-navy-900">
-            Permintaan Verifikasi &amp; Persetujuan ({filtered.length})
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border/70 bg-gradient-to-r from-white to-secondary/40 pb-4">
+          <CardTitle className="flex items-center gap-2 text-base text-navy-900">
+            <ShieldAlert className="h-4 w-4 text-navy-700" />
+            Permintaan Verifikasi &amp; Persetujuan
+            <Badge
+              variant="secondary"
+              className="ml-0.5 border-navy-200/80 bg-navy-50 text-xs font-semibold tabular-nums text-navy-800"
+            >
+              {filtered.length}
+            </Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -168,7 +175,7 @@ export function ApprovalsPanel({ requests }: ApprovalsPanelProps) {
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableHead>Jenis</TableHead>
                   <TableHead>Peserta</TableHead>
                   <TableHead>Assessment / Attempt</TableHead>
@@ -179,102 +186,121 @@ export function ApprovalsPanel({ requests }: ApprovalsPanelProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          item.requestType === "possible_duplicate"
-                            ? "warning"
-                            : "secondary"
-                        }
-                        className="gap-1 whitespace-nowrap"
-                      >
-                        {item.requestType === "possible_duplicate" ? (
-                          <>
-                            <ShieldAlert className="h-3 w-3" />
-                            Duplikat
-                          </>
-                        ) : (
-                          <>
-                            <RefreshCw className="h-3 w-3" />
-                            Tes Ulang
-                          </>
-                        )}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        href={`/admin/participants/${item.participantId}`}
-                        className="font-medium text-navy-900 hover:underline"
-                      >
-                        {item.participantName}
-                      </Link>
-                      <p className="text-xs text-muted-foreground">
-                        {item.participantJobPosition} • {item.participantAge} th
-                      </p>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {item.relatedAssessmentTitle ? (
-                        <span>
-                          {item.relatedAssessmentTitle} (Attempt #
-                          {item.relatedAttemptNumber ?? 1})
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          Registrasi baru
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          item.status === "approved"
-                            ? "success"
-                            : item.status === "rejected"
-                              ? "destructive"
-                              : "warning"
-                        }
-                      >
-                        {item.status === "pending"
-                          ? "Menunggu"
-                          : item.status === "approved"
-                            ? "Disetujui"
-                            : "Ditolak"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                      {formatDateTimeWib(item.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {item.reviewedByName ? (
-                        <div>
-                          <p className="font-medium text-foreground">
-                            {item.reviewedByName}
-                          </p>
-                          <p className="text-[11px]">
-                            {formatDateTimeWib(item.reviewedAt)}
-                          </p>
+                {filtered.map((item) => {
+                  const initials = item.participantName
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .map((p) => p[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase();
+
+                  return (
+                    <TableRow key={item.id}>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            item.requestType === "possible_duplicate"
+                              ? "warning"
+                              : "secondary"
+                          }
+                          className="gap-1 whitespace-nowrap"
+                        >
+                          {item.requestType === "possible_duplicate" ? (
+                            <>
+                              <ShieldAlert className="h-3 w-3" />
+                              Duplikat
+                            </>
+                          ) : (
+                            <>
+                              <RefreshCw className="h-3 w-3" />
+                              Tes Ulang
+                            </>
+                          )}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-navy-200/80 bg-gradient-to-br from-navy-50 to-navy-100/80 text-[11px] font-bold text-navy-800 shadow-subtle">
+                            {initials || "?"}
+                          </div>
+                          <div>
+                            <Link
+                              href={`/admin/participants/${item.participantId}`}
+                              className="font-semibold text-navy-900 transition-colors hover:text-primary hover:underline"
+                            >
+                              {item.participantName}
+                            </Link>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {item.participantJobPosition} •{" "}
+                              {item.participantAge} thn
+                            </p>
+                          </div>
                         </div>
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant={
-                          item.status === "pending" ? "default" : "outline"
-                        }
-                        size="sm"
-                        onClick={() => openDetail(item)}
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        {item.status === "pending" ? "Tinjau" : "Detail"}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {item.relatedAssessmentTitle ? (
+                          <span className="font-medium text-navy-900">
+                            {item.relatedAssessmentTitle} (Attempt #
+                            {item.relatedAttemptNumber ?? 1})
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            Registrasi baru
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Badge
+                          variant={
+                            item.status === "approved"
+                              ? "success"
+                              : item.status === "rejected"
+                                ? "destructive"
+                                : "warning"
+                          }
+                        >
+                          {item.status === "pending"
+                            ? "Menunggu"
+                            : item.status === "approved"
+                              ? "Disetujui"
+                              : "Ditolak"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                        {formatDateTimeWib(item.createdAt)}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {item.reviewedByName ? (
+                          <div>
+                            <p className="font-medium text-foreground">
+                              {item.reviewedByName}
+                            </p>
+                            <p className="text-[11px] tabular-nums">
+                              {formatDateTimeWib(item.reviewedAt)}
+                            </p>
+                          </div>
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          type="button"
+                          variant={
+                            item.status === "pending" ? "default" : "outline"
+                          }
+                          size="sm"
+                          onClick={() => openDetail(item)}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          {item.status === "pending" ? "Tinjau" : "Detail"}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           )}

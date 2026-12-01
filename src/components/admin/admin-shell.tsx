@@ -12,6 +12,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   UserCheck,
   Users,
@@ -124,12 +126,36 @@ export function AdminShell({
   const router = useRouter();
 
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [sidebarHidden, setSidebarHidden] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [profileOpen, setProfileOpen] = React.useState(false);
   const [loggingOut, setLoggingOut] = React.useState(false);
   const [notifications, setNotifications] =
     React.useState<AdminNotificationItem[]>(initialNotifications);
   const [unreadCount, setUnreadCount] = React.useState(initialUnreadCount);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("admin_sidebar_hidden");
+      if (saved === "true") {
+        setSidebarHidden(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleDesktopSidebar = () => {
+    setSidebarHidden((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("admin_sidebar_hidden", String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const notifRef = React.useRef<HTMLDivElement>(null);
   const profileRef = React.useRef<HTMLDivElement>(null);
@@ -246,43 +272,63 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-secondary/55 text-foreground">
-      {/* Desktop Sidebar — Executive Deep Navy */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-navy-950/60 bg-gradient-to-b from-navy-900 via-navy-900 to-navy-950 text-white shadow-elevated lg:flex">
-        <div className="flex h-16 items-center border-b border-white/10 px-4">
-          <Link
-            href="/admin"
-            className="group min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-          >
-            <BrandLogo
-              name={branding.platformName}
-              logoUrl={branding.logoUrl}
-              variant="light"
-            />
-          </Link>
-        </div>
-
-        <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>
-
-        <div className="border-t border-white/10 p-3">
-          <div className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 backdrop-blur-sm">
-            <p className="truncate text-xs font-semibold text-white">
-              {admin.name}
-            </p>
-            <p className="truncate text-[11px] text-navy-200/75">
-              {admin.email}
-            </p>
+      {/* Desktop Sidebar — Sticky Viewport Height + Smooth Hide/Show */}
+      <aside
+        aria-hidden={sidebarHidden}
+        className={cn(
+          "sticky top-0 hidden h-screen shrink-0 overflow-hidden bg-gradient-to-b from-navy-900 via-navy-900 to-navy-950 text-white shadow-elevated transition-all duration-300 ease-out lg:flex lg:flex-col",
+          sidebarHidden
+            ? "w-0 border-r-0 opacity-0 pointer-events-none"
+            : "w-64 border-r border-navy-950/60 opacity-100",
+        )}
+      >
+        <div className="flex h-full w-64 flex-col">
+          <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
+            <Link
+              href="/admin"
+              className="group min-w-0 flex-1 overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              <BrandLogo
+                name={branding.platformName}
+                logoUrl={branding.logoUrl}
+                variant="light"
+                className="w-full min-w-0"
+              />
+            </Link>
+            <button
+              type="button"
+              onClick={toggleDesktopSidebar}
+              title="Sembunyikan sidebar"
+              aria-label="Sembunyikan sidebar"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-navy-200/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="mt-2 w-full justify-start text-navy-200 hover:bg-red-500/20 hover:text-red-200"
-          >
-            <LogOut className="h-4 w-4" />
-            {loggingOut ? "Keluar..." : "Keluar"}
-          </Button>
+
+          <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>
+
+          <div className="shrink-0 border-t border-white/10 p-3">
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 backdrop-blur-sm">
+              <p className="truncate text-xs font-semibold text-white">
+                {admin.name}
+              </p>
+              <p className="truncate text-[11px] text-navy-200/75">
+                {admin.email}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="mt-2 w-full justify-start text-navy-200 hover:bg-red-500/20 hover:text-red-200"
+            >
+              <LogOut className="h-4 w-4" />
+              {loggingOut ? "Keluar..." : "Keluar"}
+            </Button>
+          </div>
         </div>
       </aside>
 
@@ -342,6 +388,22 @@ export function AdminShell({
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground shadow-subtle transition-colors hover:bg-secondary lg:hidden"
             >
               <Menu className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleDesktopSidebar}
+              title={sidebarHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar"}
+              aria-label={
+                sidebarHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar"
+              }
+              className="hidden h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground shadow-subtle transition-all duration-200 hover:border-navy-200 hover:bg-navy-50/70 hover:text-navy-900 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
+            >
+              {sidebarHidden ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
             </button>
 
             <div className="min-w-0">

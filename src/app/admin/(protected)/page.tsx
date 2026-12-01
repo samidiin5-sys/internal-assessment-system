@@ -213,8 +213,8 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Active Assessments Summary */}
-      <Card className="animate-fade-up-delay-2">
-        <CardHeader className="border-b border-border/70 pb-4">
+      <Card className="animate-fade-up-delay-2 overflow-hidden">
+        <CardHeader className="border-b border-border/70 bg-gradient-to-r from-white to-secondary/40 pb-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2 text-base text-navy-900">
@@ -308,8 +308,8 @@ export default async function AdminDashboardPage() {
 
       {/* Recent Completions & Recent Activities */}
       <div className="animate-fade-up-delay-3 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="border-b border-border/70 pb-4">
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border/70 bg-gradient-to-r from-white to-secondary/40 pb-4">
             <CardTitle className="flex items-center gap-2 text-base text-navy-900">
               <CheckCircle2 className="h-4 w-4 text-emerald-700" />
               Peserta Baru Menyelesaikan Assessment

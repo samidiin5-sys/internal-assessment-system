@@ -596,12 +596,18 @@ export function ReportsFoundationView({
       </Card>
 
       {/* Recap Table */}
-      <Card>
-        <CardHeader className="border-b border-border/70 pb-4">
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border/70 bg-gradient-to-r from-white to-secondary/40 pb-4">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="flex items-center gap-2 text-base text-navy-900">
               <FileSpreadsheet className="h-4 w-4 text-navy-700" />
-              Rekap Jawaban Assessment ({data.items.length})
+              Rekap Jawaban Assessment
+              <Badge
+                variant="secondary"
+                className="ml-0.5 border-navy-200/80 bg-navy-50 text-xs font-semibold tabular-nums text-navy-800"
+              >
+                {data.items.length} baris
+              </Badge>
             </CardTitle>
             <p className="text-xs text-muted-foreground">
               Cakupan aktif: {activeScopeLabel}
@@ -619,66 +625,129 @@ export function ReportsFoundationView({
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Tanggal Tes</TableHead>
+                <TableRow className="hover:bg-transparent">
                   <TableHead>Peserta</TableHead>
                   <TableHead>Jabatan</TableHead>
-                  <TableHead>Assessment</TableHead>
+                  <TableHead>Assessment &amp; Tanggal</TableHead>
                   <TableHead>Jawaban Terisi</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Inspeksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.items.map((row) => (
-                  <TableRow key={row.rowKey}>
-                    <TableCell className="tabular-nums text-xs">
-                      {row.testDate}
-                    </TableCell>
-                    <TableCell className="font-medium text-navy-900">
-                      {row.fullName}
-                    </TableCell>
-                    <TableCell className="text-xs">{row.jobPosition}</TableCell>
-                    <TableCell className="text-xs font-medium">
-                      {row.assessmentTitle}
-                    </TableCell>
-                    <TableCell className="tabular-nums text-xs">
-                      {row.totalQuestions > 0
-                        ? `${row.answeredCount} / ${row.totalQuestions}`
-                        : "—"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          row.status === "submitted"
-                            ? "success"
+                {data.items.map((row) => {
+                  const pct =
+                    row.totalQuestions > 0
+                      ? Math.min(
+                        100,
+                        Math.round(
+                          (row.answeredCount / row.totalQuestions) * 100,
+                        ),
+                      )
+                      : 0;
+                  const isDone =
+                    row.totalQuestions > 0 &&
+                    row.answeredCount >= row.totalQuestions;
+                  const initials = row.fullName
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .map((p) => p[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase();
+
+                  return (
+                    <TableRow key={row.rowKey}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-navy-200/80 bg-gradient-to-br from-navy-50 to-navy-100/80 text-[11px] font-bold text-navy-800 shadow-subtle">
+                            {initials || "?"}
+                          </div>
+                          <Link
+                            href={`/admin/participants/${row.participantId}`}
+                            className="font-semibold text-navy-900 transition-colors hover:text-primary hover:underline"
+                          >
+                            {row.fullName}
+                          </Link>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center rounded-full border border-navy-100 bg-navy-50/75 px-2.5 py-1 text-xs font-medium text-navy-800 whitespace-nowrap">
+                          {row.jobPosition}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-sm font-medium text-navy-900">
+                          {row.assessmentTitle}
+                        </p>
+                        <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                          Tanggal tes: {row.testDate}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        {row.totalQuestions > 0 ? (
+                          <div className="w-28 space-y-1.5">
+                            <div className="flex items-center justify-between text-xs tabular-nums">
+                              <span className="font-semibold text-navy-900">
+                                {row.answeredCount}/{row.totalQuestions}
+                              </span>
+                              <span className="text-[11px] text-muted-foreground">
+                                {pct}%
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-navy-100/80">
+                              <div
+                                className={`h-full rounded-full ${isDone ? "bg-emerald-500" : "bg-navy-700"
+                                  }`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            —
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Badge
+                          variant={
+                            row.status === "submitted"
+                              ? "success"
+                              : row.status === "time_expired"
+                                ? "destructive"
+                                : row.status === "pending_verification"
+                                  ? "warning"
+                                  : "secondary"
+                          }
+                        >
+                          {row.status === "submitted"
+                            ? "Selesai"
                             : row.status === "time_expired"
-                              ? "destructive"
+                              ? "Waktu habis"
                               : row.status === "pending_verification"
-                                ? "warning"
-                                : "secondary"
-                        }
-                      >
-                        {row.status === "submitted"
-                          ? "Selesai"
-                          : row.status === "time_expired"
-                            ? "Waktu habis"
-                            : row.status === "pending_verification"
-                              ? "Menunggu verifikasi"
-                              : row.status === "in_progress"
-                                ? "Sedang mengerjakan"
-                                : "Belum mulai"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/admin/participants/${row.participantId}`}>
-                          Detail &amp; Unduh
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                                ? "Menunggu verifikasi"
+                                : row.status === "in_progress"
+                                  ? "Sedang mengerjakan"
+                                  : "Belum mulai"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="whitespace-nowrap"
+                        >
+                          <Link href={`/admin/participants/${row.participantId}`}>
+                            Detail &amp; Unduh
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           )}
@@ -703,11 +772,10 @@ export function ReportsFoundationView({
               <button
                 type="button"
                 onClick={() => setCustomFormat("excel")}
-                className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
-                  customFormat === "excel"
+                className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${customFormat === "excel"
                     ? "border-primary bg-navy-50 text-navy-900 shadow-subtle"
                     : "border-input bg-white text-foreground hover:bg-secondary/50"
-                }`}
+                  }`}
               >
                 <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-700" />
                 <div>
@@ -721,11 +789,10 @@ export function ReportsFoundationView({
               <button
                 type="button"
                 onClick={() => setCustomFormat("pdf")}
-                className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
-                  customFormat === "pdf"
+                className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${customFormat === "pdf"
                     ? "border-primary bg-navy-50 text-navy-900 shadow-subtle"
                     : "border-input bg-white text-foreground hover:bg-secondary/50"
-                }`}
+                  }`}
               >
                 <FileText className="h-4 w-4 shrink-0 text-navy-700" />
                 <div>
