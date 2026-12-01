@@ -98,27 +98,31 @@
   }
 
   .animate-fade-up {
-    animation: fadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: shadeReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .animate-fade-up-delay-1 {
-    animation: fadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+    animation: shadeReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
   }
 
   .animate-fade-up-delay-2 {
-    animation: fadeUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+    animation: shadeReveal 0.68s cubic-bezier(0.16, 1, 0.3, 1) 240ms backwards;
+  }
+
+  .animate-fade-up-delay-3 {
+    animation: shadeReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) 360ms backwards;
   }
 
   .animate-scale-in {
-    animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .animate-splash-progress {
-    animation: splashProgress 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: splashProgress 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   .animate-splash-progress-fast {
-    animation: splashProgress 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: splashProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   .animate-splash-ring {
@@ -131,6 +135,48 @@
 
   .interactive-lift {
     @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-elevated;
+  }
+}
+
+/* Hold page reveal animations while the blue splash loader is still covering the screen */
+[data-page-reveal="hidden"] .animate-fade-up,
+[data-page-reveal="hidden"] .animate-fade-up-delay-1,
+[data-page-reveal="hidden"] .animate-fade-up-delay-2,
+[data-page-reveal="hidden"] .animate-fade-up-delay-3,
+[data-page-reveal="hidden"] main > * {
+  opacity: 0 !important;
+  filter: blur(5px);
+  transform: translateY(16px);
+  animation: none !important;
+}
+
+/* Automatically apply smooth shade-in reveal to every page's main sections right after splash fades */
+[data-page-reveal="visible"] main > * {
+  animation: shadeReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+[data-page-reveal="visible"] main > *:nth-child(2) {
+  animation-delay: 110ms;
+}
+
+[data-page-reveal="visible"] main > *:nth-child(3) {
+  animation-delay: 210ms;
+}
+
+[data-page-reveal="visible"] main > *:nth-child(4) {
+  animation-delay: 300ms;
+}
+
+@keyframes shadeReveal {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
   }
 }
 
@@ -215,11 +261,16 @@
   .animate-fade-up,
   .animate-fade-up-delay-1,
   .animate-fade-up-delay-2,
+  .animate-fade-up-delay-3,
   .animate-scale-in,
   .animate-splash-progress,
   .animate-splash-progress-fast,
   .animate-splash-ring,
-  .animate-loading-indeterminate {
+  .animate-loading-indeterminate,
+  [data-page-reveal="visible"] main > * {
     animation: none !important;
+    filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }

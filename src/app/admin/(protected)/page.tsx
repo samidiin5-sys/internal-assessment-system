@@ -119,9 +119,9 @@ export default async function AdminDashboardPage() {
   ] as const;
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <div className="space-y-6">
       {/* Executive Welcome Overview Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-navy-800 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 p-6 text-white shadow-elevated sm:p-7">
+      <div className="animate-fade-up relative overflow-hidden rounded-2xl border border-navy-800 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 p-6 text-white shadow-elevated sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-dot-pattern-dark opacity-45"
@@ -168,7 +168,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* 5 Interactive Metric Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="animate-fade-up-delay-1 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -213,7 +213,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Active Assessments Summary */}
-      <Card>
+      <Card className="animate-fade-up-delay-2">
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -307,7 +307,7 @@ export default async function AdminDashboardPage() {
       </Card>
 
       {/* Recent Completions & Recent Activities */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="animate-fade-up-delay-3 grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="border-b border-border/70 pb-4">
             <CardTitle className="flex items-center gap-2 text-base text-navy-900">

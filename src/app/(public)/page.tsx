@@ -85,8 +85,8 @@ export default async function LandingPage() {
         />
 
         <div className="container relative py-14 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-2xl text-center animate-fade-up">
-            <div className="mb-6 flex justify-center">
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="mb-6 flex justify-center animate-fade-up">
               <div className="inline-flex flex-col items-center gap-3">
                 <BrandLogo
                   name={branding.platformName}
@@ -106,17 +106,17 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <h1 className="bg-gradient-to-b from-navy-950 via-navy-900 to-navy-700 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+            <h1 className="animate-fade-up-delay-1 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-700 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
               Kenali Gaya Kerja dan Karakteristik Diri Anda
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="animate-fade-up-delay-1 mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Selamat datang di platform assessment internal perusahaan. Silakan
               ikuti rangkaian assessment secara tenang, jujur, dan sesuai
               petunjuk yang tersedia.
             </p>
 
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+            <div className="animate-fade-up-delay-2 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Button
                 asChild
                 size="lg"
@@ -143,7 +143,7 @@ export default async function LandingPage() {
           </div>
 
           {/* Alur Singkat Pengerjaan */}
-          <div className="mx-auto mt-12 max-w-4xl animate-fade-up-delay-1">
+          <div className="mx-auto mt-12 max-w-4xl animate-fade-up-delay-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {JOURNEY_STEPS.map((item) => {
                 const Icon = item.icon;
@@ -187,7 +187,7 @@ export default async function LandingPage() {
           </h2>
         </div>
 
-        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3 animate-fade-up-delay-2">
+        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3 animate-fade-up-delay-3">
           {CORE_ASSURANCES.map((item) => {
             const Icon = item.icon;
             return (

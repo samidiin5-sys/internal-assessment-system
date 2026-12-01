@@ -13,10 +13,10 @@ interface PageSplashLoaderProps {
 type SplashPhase = "showing" | "exiting" | "done";
 
 /**
- * Branded loading screen + smooth page reveal active across all routes:
- * - Initial visit/reload: full executive entrance (~0.8s + smooth fade)
- * - Every route transition (pathname change): snappy transition (~0.42s + smooth fade)
- * - Filter/query changes on the same page stay instant (no overlay interruption)
+ * Branded Deep Navy splash loader synchronized with a soft shade/blur reveal:
+ * 1. Holds page elements hidden while the blue splash screen plays.
+ * 2. Begins fading the blue splash out smoothly.
+ * 3. Triggers staggered shade-in reveal across the page right after the splash starts clearing.
  */
 export function PageSplashLoader({
   platformName,
@@ -26,6 +26,7 @@ export function PageSplashLoader({
   const isFirstRenderRef = React.useRef(true);
 
   const [phase, setPhase] = React.useState<SplashPhase>("showing");
+  const [revealReady, setRevealReady] = React.useState(false);
   const [isInitialLoad, setIsInitialLoad] = React.useState(true);
   const [transitionKey, setTransitionKey] = React.useState(0);
 
@@ -37,6 +38,7 @@ export function PageSplashLoader({
     if (prefersReducedMotion) {
       isFirstRenderRef.current = false;
       setPhase("done");
+      setRevealReady(true);
       return;
     }
 
@@ -45,14 +47,23 @@ export function PageSplashLoader({
 
     setIsInitialLoad(initial);
     setPhase("showing");
+    setRevealReady(false);
     setTransitionKey((prev) => prev + 1);
 
-    const holdMs = initial ? 800 : 420;
-    const exitDurationMs = initial ? 520 : 350;
+    // 1) Splash holds cleanly while progress bar completes
+    const holdMs = initial ? 750 : 380;
+    // 2) Shortly after splash starts fading out, release page elements so they bloom from shade -> clear
+    const revealOffsetMs = initial ? 180 : 120;
+    // 3) Remove splash from DOM after fade finishes
+    const exitDurationMs = initial ? 500 : 350;
 
     const exitTimer = window.setTimeout(() => {
       setPhase("exiting");
     }, holdMs);
+
+    const revealTimer = window.setTimeout(() => {
+      setRevealReady(true);
+    }, holdMs + revealOffsetMs);
 
     const doneTimer = window.setTimeout(() => {
       setPhase("done");
@@ -60,11 +71,10 @@ export function PageSplashLoader({
 
     return () => {
       window.clearTimeout(exitTimer);
+      window.clearTimeout(revealTimer);
       window.clearTimeout(doneTimer);
     };
   }, [pathname]);
-
-  const isRevealed = phase === "exiting" || phase === "done";
 
   return (
     <>
@@ -106,7 +116,7 @@ export function PageSplashLoader({
               </div>
             </div>
 
-            <div className="mt-5 space-y-1 animate-fade-up">
+            <div className="mt-5 space-y-1">
               <p className="text-lg font-semibold tracking-tight text-white sm:text-xl">
                 {platformName}
               </p>
@@ -116,7 +126,7 @@ export function PageSplashLoader({
             </div>
 
             {/* Smooth animated progress bar */}
-            <div className="mt-7 w-52 sm:w-60 animate-fade-up-delay-1">
+            <div className="mt-7 w-52 sm:w-60">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15 p-[1px]">
                 <div
                   className={cn(
@@ -137,14 +147,10 @@ export function PageSplashLoader({
         </div>
       ) : null}
 
-      {/* Page content gently eases in as the splash fades away */}
+      {/* Page tree waits in soft-hidden state, then cascades into view once splash fades */}
       <div
-        className={cn(
-          "min-h-screen transition-all duration-700 ease-out",
-          isRevealed
-            ? "translate-y-0 opacity-100"
-            : "translate-y-2.5 opacity-0",
-        )}
+        data-page-reveal={revealReady ? "visible" : "hidden"}
+        className="min-h-screen"
       >
         {children}
       </div>
