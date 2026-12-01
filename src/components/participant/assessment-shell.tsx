@@ -43,10 +43,13 @@ export function AssessmentShell({
   const currentIndex = STEPS.findIndex((s) => s.key === currentStep);
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] bg-secondary/60 py-6 sm:py-10">
+    <div className="min-h-[calc(100vh-8rem)] bg-secondary/50 bg-hero-mesh py-6 sm:py-10">
       <div className={cn("container", maxWidthClassName)}>
         {/* Stepper Tahapan */}
-        <nav aria-label="Tahapan assessment" className="mb-6">
+        <nav
+          aria-label="Tahapan assessment"
+          className="mb-6 rounded-xl border border-border/75 bg-white/85 px-4 py-3.5 shadow-subtle backdrop-blur-sm sm:px-5"
+        >
           <ol className="flex items-center justify-between gap-1.5 sm:gap-2">
             {STEPS.map((step, index) => {
               const isCompleted = index < currentIndex;
@@ -54,20 +57,20 @@ export function AssessmentShell({
 
               return (
                 <li key={step.key} className="flex flex-1 items-center gap-1.5">
-                  <div className="flex flex-col items-center gap-1.5 flex-1">
+                  <div className="flex flex-1 flex-col items-center gap-1.5">
                     <div className="flex w-full items-center gap-1.5">
                       <span
                         className={cn(
-                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
+                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-300",
                           isCompleted
-                            ? "bg-primary text-primary-foreground"
+                            ? "bg-primary text-primary-foreground shadow-subtle"
                             : isActive
-                              ? "border-2 border-primary bg-white text-primary"
-                              : "border border-border bg-white text-muted-foreground",
+                              ? "border-2 border-primary bg-white text-primary ring-4 ring-navy-500/15"
+                              : "border border-border bg-secondary/70 text-muted-foreground",
                         )}
                       >
                         {isCompleted ? (
-                          <Check className="h-3.5 w-3.5" />
+                          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                         ) : (
                           index + 1
                         )}
@@ -76,17 +79,17 @@ export function AssessmentShell({
                         <div
                           aria-hidden="true"
                           className={cn(
-                            "h-[2px] flex-1 rounded-full transition-colors",
-                            isCompleted ? "bg-primary" : "bg-border",
+                            "h-[2px] flex-1 rounded-full transition-colors duration-300",
+                            isCompleted ? "bg-primary" : "bg-border/90",
                           )}
                         />
                       ) : null}
                     </div>
                     <span
                       className={cn(
-                        "self-start text-[11px] font-medium sm:text-xs",
+                        "self-start text-[11px] font-medium transition-colors sm:text-xs",
                         isActive
-                          ? "text-foreground font-semibold"
+                          ? "font-semibold text-navy-900"
                           : isCompleted
                             ? "text-navy-700"
                             : "text-muted-foreground",
@@ -103,8 +106,8 @@ export function AssessmentShell({
 
         {/* Multi-Assessment Sequence Bar */}
         {assessments && assessments.length > 1 && attempts ? (
-          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-border/80 bg-white px-3.5 py-2.5 shadow-subtle">
-            <span className="text-xs font-medium text-muted-foreground mr-1">
+          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-white/90 px-4 py-2.5 shadow-subtle backdrop-blur-sm">
+            <span className="mr-1 text-xs font-semibold text-muted-foreground">
               Rangkaian Tes:
             </span>
             {assessments.map((item, idx) => {
@@ -117,11 +120,11 @@ export function AssessmentShell({
                 <div
                   key={item.id}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all",
                     isLocked
                       ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                       : isCurrent
-                        ? "border-navy-300 bg-navy-50 text-navy-900"
+                        ? "border-navy-300 bg-navy-800 text-white shadow-subtle"
                         : "border-border bg-secondary/60 text-muted-foreground",
                   )}
                 >
@@ -142,7 +145,7 @@ export function AssessmentShell({
           </div>
         ) : null}
 
-        {children}
+        <div className="animate-fade-up">{children}</div>
       </div>
     </div>
   );

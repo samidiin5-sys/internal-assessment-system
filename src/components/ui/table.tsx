@@ -21,7 +21,7 @@ const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("border-b border-border bg-secondary/70", className)}
+    className={cn("border-b border-border bg-secondary/85", className)}
     {...props}
   />
 ));
@@ -33,7 +33,10 @@ const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("divide-y divide-border/80 [&_tr:last-child]:border-0", className)}
+    className={cn(
+      "divide-y divide-border/75 [&_tr:last-child]:border-0",
+      className,
+    )}
     {...props}
   />
 ));
@@ -46,7 +49,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "transition-colors hover:bg-secondary/40 data-[state=selected]:bg-secondary",
+      "transition-colors duration-150 hover:bg-navy-50/45 data-[state=selected]:bg-secondary",
       className,
     )}
     {...props}

@@ -61,4 +61,109 @@
   .surface-subtle {
     @apply bg-secondary/80 border border-border/80;
   }
+
+  .bg-dot-pattern {
+    background-image: radial-gradient(
+      rgb(20 45 80 / 0.085) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+
+  .bg-dot-pattern-dark {
+    background-image: radial-gradient(
+      rgb(255 255 255 / 0.1) 1px,
+      transparent 1px
+    );
+    background-size: 20px 20px;
+  }
+
+  .bg-hero-mesh {
+    background-image:
+      radial-gradient(
+        ellipse 75% 55% at 50% -10%,
+        rgb(40 74 127 / 0.11),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 45% 40% at 92% 15%,
+        rgb(20 45 80 / 0.06),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse 40% 35% at 8% 85%,
+        rgb(60 98 155 / 0.06),
+        transparent 65%
+      );
+  }
+
+  .animate-fade-up {
+    animation: fadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-fade-up-delay-1 {
+    animation: fadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  }
+
+  .animate-fade-up-delay-2 {
+    animation: fadeUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .interactive-lift {
+    @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-elevated;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Subtle executive scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(20 45 80 / 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(20 45 80 / 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-delay-1,
+  .animate-fade-up-delay-2,
+  .animate-scale-in {
+    animation: none !important;
+  }
 }

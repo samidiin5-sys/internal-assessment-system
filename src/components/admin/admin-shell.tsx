@@ -207,7 +207,10 @@ export function AdminShell({
   const breadcrumbs = buildBreadcrumbs(pathname);
 
   const renderNavLinks = (onNavigate?: () => void) => (
-    <nav aria-label="Navigasi utama admin" className="space-y-1 px-3 py-4">
+    <nav aria-label="Navigasi utama admin" className="space-y-1.5 px-3 py-5">
+      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-300/75">
+        Menu Utama
+      </p>
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const isActive = item.exact
@@ -221,14 +224,20 @@ export function AdminShell({
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
               isActive
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-foreground/80 hover:bg-secondary hover:text-navy-900",
+                ? "bg-white text-navy-950 shadow-card"
+                : "text-navy-100/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{item.label}</span>
+            <Icon
+              className={cn(
+                "h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-105",
+                isActive ? "text-navy-800" : "text-navy-300 group-hover:text-white",
+              )}
+              aria-hidden="true"
+            />
+            <span className="truncate">{item.label}</span>
           </Link>
         );
       })}
@@ -236,29 +245,30 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-secondary/60 text-foreground">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-white lg:flex">
-        <div className="flex h-16 items-center border-b border-border/80 px-4">
+    <div className="flex min-h-screen bg-secondary/55 text-foreground">
+      {/* Desktop Sidebar — Executive Deep Navy */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-navy-950/60 bg-gradient-to-b from-navy-900 via-navy-900 to-navy-950 text-white shadow-elevated lg:flex">
+        <div className="flex h-16 items-center border-b border-white/10 px-4">
           <Link
             href="/admin"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
             <BrandLogo
               name={branding.platformName}
               logoUrl={branding.logoUrl}
+              variant="light"
             />
           </Link>
         </div>
 
         <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>
 
-        <div className="border-t border-border/80 p-3">
-          <div className="rounded-lg bg-secondary/70 px-3 py-2.5">
-            <p className="truncate text-xs font-semibold text-navy-900">
+        <div className="border-t border-white/10 p-3">
+          <div className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 backdrop-blur-sm">
+            <p className="truncate text-xs font-semibold text-white">
               {admin.name}
             </p>
-            <p className="truncate text-[11px] text-muted-foreground">
+            <p className="truncate text-[11px] text-navy-200/75">
               {admin.email}
             </p>
           </div>
@@ -268,7 +278,7 @@ export function AdminShell({
             size="sm"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="mt-2 w-full justify-start text-muted-foreground hover:text-destructive"
+            className="mt-2 w-full justify-start text-navy-200 hover:bg-red-500/20 hover:text-red-200"
           >
             <LogOut className="h-4 w-4" />
             {loggingOut ? "Keluar..." : "Keluar"}
@@ -281,20 +291,21 @@ export function AdminShell({
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
             aria-hidden="true"
-            className="fixed inset-0 bg-navy-950/45 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-navy-950/55 backdrop-blur-[2px] animate-in fade-in-0 duration-200"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 flex w-72 max-w-[82vw] flex-col bg-white shadow-elevated">
-            <div className="flex h-16 items-center justify-between border-b border-border/80 px-4">
+          <aside className="relative z-10 flex w-72 max-w-[82vw] flex-col bg-gradient-to-b from-navy-900 via-navy-900 to-navy-950 text-white shadow-elevated">
+            <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
               <BrandLogo
                 name={branding.platformName}
                 logoUrl={branding.logoUrl}
+                variant="light"
               />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Tutup menu navigasi"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-navy-200 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -302,14 +313,14 @@ export function AdminShell({
             <div className="flex-1 overflow-y-auto">
               {renderNavLinks(() => setMobileMenuOpen(false))}
             </div>
-            <div className="border-t border-border/80 p-3">
+            <div className="border-t border-white/10 p-3">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="w-full justify-start text-destructive hover:text-destructive"
+                className="w-full justify-start text-red-200 hover:bg-red-500/20 hover:text-red-100"
               >
                 <LogOut className="h-4 w-4" />
                 {loggingOut ? "Keluar..." : "Keluar"}
@@ -322,13 +333,13 @@ export function AdminShell({
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-white/95 px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/75 bg-white/85 px-4 backdrop-blur-md sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-white text-foreground hover:bg-secondary lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground shadow-subtle transition-colors hover:bg-secondary lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -353,7 +364,7 @@ export function AdminShell({
                     ) : (
                       <Link
                         href={crumb.href}
-                        className="truncate hover:text-navy-900"
+                        className="truncate transition-colors hover:text-navy-900"
                       >
                         {crumb.label}
                       </Link>
@@ -375,18 +386,18 @@ export function AdminShell({
                   setProfileOpen(false);
                   void refreshNotifications();
                 }}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground shadow-subtle transition-all duration-200 hover:border-navy-200 hover:bg-navy-50/70 hover:text-navy-900 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 ? (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white shadow-sm ring-2 ring-white">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 ) : null}
               </button>
 
               {notifOpen ? (
-                <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-white shadow-elevated sm:w-96">
+                <div className="animate-scale-in absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border/90 bg-white shadow-elevated sm:w-96">
                   <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
                     <div>
                       <p className="text-sm font-semibold text-navy-900">
@@ -470,9 +481,9 @@ export function AdminShell({
                   setProfileOpen((prev) => !prev);
                   setNotifOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-lg border border-border bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-2 rounded-lg border border-border bg-white px-2.5 py-1.5 text-left shadow-subtle transition-all duration-200 hover:border-navy-200 hover:bg-navy-50/60 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-navy-50 text-navy-800">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-navy-700 to-navy-900 text-white shadow-subtle">
                   <UserCheck className="h-3.5 w-3.5" />
                 </div>
                 <div className="hidden sm:block">
@@ -486,7 +497,7 @@ export function AdminShell({
               </button>
 
               {profileOpen ? (
-                <div className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-border bg-white p-2 shadow-elevated">
+                <div className="animate-scale-in absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-border/90 bg-white p-2 shadow-elevated">
                   <div className="border-b border-border/80 px-3 py-2">
                     <p className="truncate text-xs font-semibold text-navy-900">
                       {admin.name}

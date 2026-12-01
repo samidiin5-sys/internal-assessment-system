@@ -54,10 +54,10 @@ export function RatingScaleQuestionCard({
                 })
               }
               className={cn(
-                "flex h-12 flex-col items-center justify-center rounded-lg border text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 sm:h-14 sm:text-base",
+                "flex h-12 flex-col items-center justify-center rounded-xl border text-sm font-semibold transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 sm:h-14 sm:text-base",
                 isSelected
-                  ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                  : "border-border bg-white text-foreground hover:border-navy-300 hover:bg-navy-50/50",
+                  ? "-translate-y-0.5 border-primary bg-gradient-to-b from-navy-700 to-navy-900 text-primary-foreground shadow-glow-navy ring-2 ring-navy-500/20"
+                  : "border-border/90 bg-white text-foreground shadow-subtle hover:-translate-y-0.5 hover:border-navy-300 hover:bg-navy-50/60 hover:text-navy-900 hover:shadow-card",
               )}
             >
               {score}

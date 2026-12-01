@@ -4,25 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-subtle hover:bg-navy-800",
+          "bg-gradient-to-b from-navy-700 to-navy-800 text-primary-foreground shadow-subtle hover:-translate-y-[1px] hover:from-navy-700 hover:to-navy-900 hover:shadow-glow-navy active:translate-y-0",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-subtle hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground shadow-subtle hover:-translate-y-[1px] hover:bg-destructive/90 hover:shadow-md active:translate-y-0",
         outline:
-          "border border-border bg-background text-foreground shadow-subtle hover:bg-secondary hover:text-primary",
+          "border border-border bg-white text-foreground shadow-subtle hover:-translate-y-[1px] hover:border-navy-200 hover:bg-navy-50/60 hover:text-primary hover:shadow-card active:translate-y-0",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-accent",
-        ghost: "hover:bg-secondary hover:text-primary",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-secondary text-secondary-foreground hover:bg-accent hover:text-primary",
+        ghost: "hover:bg-navy-50/80 hover:text-primary",
+        link: "text-primary underline-offset-4 hover:underline active:scale-100",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-md px-6 text-sm",
+        sm: "h-9 rounded-lg px-3 text-xs",
+        lg: "h-11 rounded-lg px-6 text-sm",
         icon: "h-10 w-10",
       },
     },

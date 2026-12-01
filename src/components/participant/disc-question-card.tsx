@@ -89,26 +89,26 @@ export function DiscQuestionCard({
       </div>
 
       {/* Tabel DISC: No. | P | K | Gambaran Diri */}
-      <div className="overflow-x-auto rounded-lg border border-border bg-white shadow-subtle">
+      <div className="overflow-x-auto rounded-xl border border-border/90 bg-white shadow-card">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-border bg-navy-900 text-xs font-semibold uppercase tracking-wider text-white">
-              <th className="w-12 border-r border-navy-700 px-2 py-2.5 text-center sm:w-14">
+            <tr className="border-b border-border bg-gradient-to-r from-navy-900 to-navy-800 text-xs font-semibold uppercase tracking-wider text-white">
+              <th className="w-12 border-r border-navy-700/80 px-2 py-3 text-center sm:w-14">
                 No.
               </th>
               <th
-                className="w-14 border-r border-navy-700 bg-amber-100 px-2 py-2.5 text-center text-amber-950 sm:w-16"
+                className="w-14 border-r border-navy-700/80 bg-amber-100 px-2 py-3 text-center text-amber-950 sm:w-16"
                 title="Paling Menggambarkan Diri"
               >
                 P
               </th>
               <th
-                className="w-14 border-r border-navy-700 bg-emerald-100 px-2 py-2.5 text-center text-emerald-950 sm:w-16"
+                className="w-14 border-r border-navy-700/80 bg-emerald-100 px-2 py-3 text-center text-emerald-950 sm:w-16"
                 title="Paling Tidak Menggambarkan Diri"
               >
                 K
               </th>
-              <th className="px-3.5 py-2.5 text-left sm:px-5">
+              <th className="px-3.5 py-3 text-left sm:px-5">
                 Gambaran Diri
               </th>
             </tr>
@@ -123,12 +123,12 @@ export function DiscQuestionCard({
                 <tr
                   key={statement.id}
                   className={cn(
-                    "transition-colors",
+                    "transition-colors duration-150",
                     isMost
-                      ? "bg-amber-50/40"
+                      ? "bg-amber-50/55"
                       : isLeast
-                        ? "bg-emerald-50/40"
-                        : "hover:bg-secondary/40",
+                        ? "bg-emerald-50/55"
+                        : "hover:bg-navy-50/40",
                   )}
                 >
                   {index === 0 ? (
@@ -151,16 +151,16 @@ export function DiscQuestionCard({
                         disabled={disabled}
                         onClick={() => handleSelectMost(statement.id)}
                         className={cn(
-                          "flex h-9 w-9 items-center justify-center rounded-md border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10",
+                          "flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 sm:h-10 sm:w-10",
                           isMost
-                            ? "border-primary bg-primary text-primary-foreground shadow-subtle"
+                            ? "border-primary bg-gradient-to-b from-navy-700 to-navy-900 text-primary-foreground shadow-glow-navy ring-2 ring-navy-500/20"
                             : isLeast
-                              ? "border-dashed border-border bg-white/60 text-muted-foreground/45 hover:border-amber-400"
-                              : "border-amber-300/90 bg-white text-navy-900 hover:border-primary hover:bg-navy-50/60",
+                              ? "border-dashed border-border bg-white/60 text-muted-foreground/45 hover:border-amber-400 hover:scale-100"
+                              : "border-amber-300/90 bg-white text-navy-900 shadow-subtle hover:border-primary hover:bg-navy-50/80 hover:shadow-card",
                         )}
                       >
                         {isMost ? (
-                          <Check className="h-4 w-4 stroke-[2.5]" />
+                          <Check className="h-4 w-4 stroke-[2.75]" />
                         ) : (
                           "P"
                         )}
@@ -179,16 +179,16 @@ export function DiscQuestionCard({
                         disabled={disabled}
                         onClick={() => handleSelectLeast(statement.id)}
                         className={cn(
-                          "flex h-9 w-9 items-center justify-center rounded-md border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10",
+                          "flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 sm:h-10 sm:w-10",
                           isLeast
-                            ? "border-navy-700 bg-navy-700 text-white shadow-subtle"
+                            ? "border-navy-700 bg-gradient-to-b from-navy-600 to-navy-800 text-white shadow-glow-navy ring-2 ring-navy-500/20"
                             : isMost
-                              ? "border-dashed border-border bg-white/60 text-muted-foreground/45 hover:border-emerald-400"
-                              : "border-emerald-300/90 bg-white text-navy-900 hover:border-navy-700 hover:bg-navy-50/60",
+                              ? "border-dashed border-border bg-white/60 text-muted-foreground/45 hover:border-emerald-400 hover:scale-100"
+                              : "border-emerald-300/90 bg-white text-navy-900 shadow-subtle hover:border-navy-700 hover:bg-navy-50/80 hover:shadow-card",
                         )}
                       >
                         {isLeast ? (
-                          <Check className="h-4 w-4 stroke-[2.5]" />
+                          <Check className="h-4 w-4 stroke-[2.75]" />
                         ) : (
                           "K"
                         )}
@@ -198,7 +198,14 @@ export function DiscQuestionCard({
 
                   {/* Kolom Gambaran Diri */}
                   <td className="px-3.5 py-3 align-middle sm:px-5 sm:py-3.5">
-                    <span className="text-sm leading-snug text-foreground sm:text-[15px]">
+                    <span
+                      className={cn(
+                        "text-sm leading-snug transition-colors sm:text-[15px]",
+                        isMost || isLeast
+                          ? "font-medium text-navy-950"
+                          : "text-foreground",
+                      )}
+                    >
                       {statement.label}
                     </span>
                   </td>
@@ -213,24 +220,44 @@ export function DiscQuestionCard({
       {conflictMessage ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900"
+          className="animate-scale-in flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900 shadow-subtle"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <span>{conflictMessage}</span>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
-          <span>
-            Status P:{" "}
-            <strong className={mostOptionId ? "text-emerald-700" : "text-foreground"}>
-              {mostOptionId ? "Sudah dipilih" : "Belum dipilih"}
-            </strong>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-colors",
+              mostOptionId
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-border bg-secondary/60 text-muted-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "h-1.5 w-1.5 rounded-full",
+                mostOptionId ? "bg-emerald-600" : "bg-muted-foreground/40",
+              )}
+            />
+            P: {mostOptionId ? "Sudah dipilih" : "Belum dipilih"}
           </span>
-          <span>
-            Status K:{" "}
-            <strong className={leastOptionId ? "text-emerald-700" : "text-foreground"}>
-              {leastOptionId ? "Sudah dipilih" : "Belum dipilih"}
-            </strong>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-colors",
+              leastOptionId
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-border bg-secondary/60 text-muted-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "h-1.5 w-1.5 rounded-full",
+                leastOptionId ? "bg-emerald-600" : "bg-muted-foreground/40",
+              )}
+            />
+            K: {leastOptionId ? "Sudah dipilih" : "Belum dipilih"}
           </span>
         </div>
       )}

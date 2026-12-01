@@ -14,11 +14,11 @@ export default async function PublicLayout({
   return (
     <ParticipantSessionProvider>
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-background">
-        <header className="sticky top-0 z-30 border-b border-border/80 bg-white/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 border-b border-border/75 bg-white/85 backdrop-blur-md">
           <div className="container flex h-16 items-center justify-between gap-4">
             <Link
               href="/"
-              className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <BrandLogo
                 name={branding.platformName}
@@ -26,7 +26,11 @@ export default async function PublicLayout({
               />
             </Link>
 
-            <span className="hidden rounded-full border border-navy-100 bg-navy-50 px-3 py-1 text-xs font-medium text-navy-800 sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-navy-200/80 bg-navy-50/90 px-3.5 py-1 text-xs font-medium text-navy-800 shadow-subtle sm:inline-flex">
+              <span
+                className="h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20"
+                aria-hidden="true"
+              />
               Employee Assessment
             </span>
           </div>
@@ -40,7 +44,7 @@ export default async function PublicLayout({
               &copy; {currentYear} {branding.platformName}. Seluruh data
               assessment dikelola secara rahasia oleh tim internal perusahaan.
             </p>
-            <p className="text-muted-foreground/80">
+            <p className="font-medium text-navy-700/70">
               Internal Assessment Platform
             </p>
           </div>

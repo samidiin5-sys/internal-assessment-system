@@ -318,12 +318,15 @@ export function TestWorkspace() {
       ) : null}
 
       {/* Main Single-Question Card */}
-      <Card>
-        <CardHeader className="border-b border-border/70 pb-4">
+      <Card
+        key={currentQuestion.id}
+        className="overflow-hidden border-border/80 shadow-card animate-fade-up"
+      >
+        <CardHeader className="border-b border-border/70 bg-gradient-to-b from-secondary/45 to-white pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge
               variant="secondary"
-              className="border-navy-200 bg-navy-50 text-navy-800"
+              className="border-navy-200 bg-navy-50 text-navy-800 shadow-subtle"
             >
               Pertanyaan {safeIndex + 1} dari {questions.length}
             </Badge>
@@ -350,7 +353,7 @@ export function TestWorkspace() {
           />
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3 border-t border-border/70 bg-secondary/30 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <CardFooter className="flex flex-col gap-3 border-t border-border/70 bg-secondary/35 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="outline"
@@ -375,7 +378,7 @@ export function TestWorkspace() {
               type="button"
               onClick={handleNext}
               disabled={!isCurrentValid && !isLocked}
-              className="w-full sm:w-auto sm:min-w-[170px]"
+              className="group w-full sm:w-auto sm:min-w-[170px]"
             >
               {isLastQuestion ? (
                 <>
@@ -385,7 +388,7 @@ export function TestWorkspace() {
               ) : (
                 <>
                   Selanjutnya
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </>
               )}
             </Button>
@@ -394,11 +397,25 @@ export function TestWorkspace() {
       </Card>
 
       {/* Ringkasan Nomor Soal */}
-      <div className="mt-4 rounded-xl border border-border/80 bg-white p-4 shadow-subtle">
-        <div className="mb-2.5 flex items-center justify-between">
+      <div className="mt-4 rounded-xl border border-border/80 bg-white/95 p-4 shadow-subtle">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Navigasi Nomor Soal
           </span>
+          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
+              Aktif
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm border border-navy-200 bg-navy-50" />
+              Terjawab
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm border border-border bg-white" />
+              Kosong
+            </span>
+          </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {questions.map((q, idx) => {
@@ -418,12 +435,12 @@ export function TestWorkspace() {
                   setCurrentQuestionIndex(activeAssessment.id, idx)
                 }
                 className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-md border text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold tabular-nums transition-all duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isCurrent
-                    ? "border-primary bg-primary text-primary-foreground"
+                    ? "border-primary bg-primary text-primary-foreground shadow-subtle ring-2 ring-navy-500/20"
                     : answered
-                      ? "border-navy-200 bg-navy-50 text-navy-900 hover:bg-navy-100"
-                      : "border-border bg-white text-muted-foreground hover:bg-secondary",
+                      ? "border-navy-200 bg-navy-50 text-navy-900 hover:border-navy-300 hover:bg-navy-100"
+                      : "border-border bg-white text-muted-foreground hover:border-navy-200 hover:bg-secondary/80 hover:text-foreground",
                 )}
               >
                 {idx + 1}

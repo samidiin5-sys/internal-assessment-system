@@ -74,9 +74,12 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        subtle: "0 1px 2px 0 rgb(15 32 61 / 0.04)",
-        card: "0 4px 20px -4px rgb(15 32 61 / 0.06), 0 1px 3px 0 rgb(15 32 61 / 0.04)",
-        elevated: "0 12px 32px -8px rgb(15 32 61 / 0.10), 0 2px 6px 0 rgb(15 32 61 / 0.05)",
+        subtle: "0 1px 2px 0 rgb(15 32 61 / 0.05)",
+        card: "0 4px 20px -4px rgb(15 32 61 / 0.07), 0 1px 3px 0 rgb(15 32 61 / 0.04)",
+        elevated:
+          "0 14px 36px -10px rgb(15 32 61 / 0.14), 0 4px 10px -2px rgb(15 32 61 / 0.06)",
+        "glow-navy":
+          "0 8px 24px -6px rgb(20 45 80 / 0.32), 0 2px 6px -1px rgb(20 45 80 / 0.16)",
       },
     },
   },
