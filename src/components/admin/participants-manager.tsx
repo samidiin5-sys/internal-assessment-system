@@ -589,11 +589,11 @@ export function ParticipantsManager({
                       const pct =
                         row.totalQuestions > 0
                           ? Math.min(
-                              100,
-                              Math.round(
-                                (row.answeredCount / row.totalQuestions) * 100,
-                              ),
-                            )
+                            100,
+                            Math.round(
+                              (row.answeredCount / row.totalQuestions) * 100,
+                            ),
+                          )
                           : 0;
                       const isDone =
                         row.totalQuestions > 0 &&
